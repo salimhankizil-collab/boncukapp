@@ -432,8 +432,8 @@ def don(c, u=1.0):
     return np.clip(c * (1 - a) + buz * a, 0, 255).astype(np.uint8)
 
 
-def film(c, n, vinyet=1.0):
-    g = cv2.resize(_GREN[n % 6], (W, H), interpolation=cv2.INTER_LINEAR)
+def film(c, n, vinyet=1.0, gren=1.0):
+    g = cv2.resize(_GREN[n % 6], (W, H), interpolation=cv2.INTER_LINEAR) * gren
     f = c.astype(np.float32) * (_VINYET3 if vinyet >= 1 else 1 - (1 - _VINYET3) * vinyet) + g[..., None]
     return np.clip(f, 0, 255).astype(np.uint8)
 
@@ -447,7 +447,7 @@ def kamera(c, z=1.0, dx=0.0, dy=0.0, aci=0.0):
     return cv2.warpAffine(c, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
-def altyazi(c, kelimeler, t, y=1450):
+def altyazi(c, kelimeler, t, y=1450, vurgu=None):
     """Kelime kelime altyazı: 2-3 kelimelik gruplar, okunan kelime vurgulu."""
     for g in kelimeler:
         if g[0][0] - 0.04 <= t < g[-1][1] + 0.12:
@@ -458,7 +458,7 @@ def altyazi(c, kelimeler, t, y=1450):
             giris = yumusak((t - g[0][0] + 0.04) / 0.10)
             for k, gen in zip(g, w):
                 acik = k[0] - 0.03 <= t < k[1] + 0.05
-                yaz(c, k[2], x, y + (1 - giris) * 14, boy, (255, 214, 64) if acik else (250, 250, 252), 9, hiza="sol", alfa=giris)
+                yaz(c, k[2], x, y + (1 - giris) * 14, boy, (vurgu or {}).get(k[3], (255, 214, 64)) if acik else (250, 250, 252), 9, hiza="sol", alfa=giris)
                 x += gen + 20
             return
 
