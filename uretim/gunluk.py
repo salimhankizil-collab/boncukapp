@@ -42,6 +42,8 @@ VARSAYILAN = {
     "tampon_gun": 7,           # elde en az bu kadar yüklenmemiş bölüm tutulur
     "gunluk_en_fazla_yukleme": 2,
 }
+KALDIRILAN_TURLER = {"kule"}  # artık üretilmez; üretilmiş ama yüklenmemiş olanlar da yayınlanmaz
+HIKAYE_UYARI = 6              # kullanılmamış hikâye bu sayıya inince rapora görev yazılır
 TUR_ADI = {"toplar": "Renkli toplar", "golge": "Gölge bilmecesi", "kule": "Renkli kule", "hikaye": "Boncuk ve Arkadaşları", "film": "Manas ve Tibet'in Maceraları"}
 
 
@@ -147,8 +149,11 @@ def calistir(yukleme_yok=False):
         esleme = esle(bol, videolar, esleme)
         yaz(ESLEME, esleme)
 
+    def bekleyenler():
+        return [int(no) for no in sorted(bol, key=int) if no not in esleme and bol[no]["tur"] not in KALDIRILAN_TURLER]
+
     # 2) Üretim: yüklenmemiş bölüm sayısı tampondan azsa yenilerini üret
-    bekleyen = [int(no) for no in sorted(bol, key=int) if no not in esleme]
+    bekleyen = bekleyenler()
     eksik = ayar["tampon_gun"] - len(bekleyen)
     yeni = []
     if eksik > 0 and (yt or not BULUT):
@@ -173,7 +178,12 @@ def calistir(yukleme_yok=False):
             except Exception as e:  # noqa: BLE001
                 uyarilar.append(f"Yeni bölümler GitHub'a konulamadı: {e}")
                 log("RELEASE HATASI: " + traceback.format_exc())
-        bekleyen = [int(no) for no in sorted(bol, key=int) if no not in esleme]
+        bekleyen = bekleyenler()
+    from hikayeler import HIKAYELER
+    kalan = len({h["kod"] for h in HIKAYELER} - {b.get("hikaye") for b in bol.values()})
+    if kalan <= HIKAYE_UYARI:
+        gorevler.append({"gorev": f"Yeni hikâye gerekiyor: kullanılmamış {kalan} hikâye kaldı. Claude'a 'yeni hikâyeler yaz' de. "
+                                  "Bitince aynı hikâyeler tekrar yayınlanmaz, yerlerine gölge bilmecesi gelir.", "link": ""})
 
     # 3) Otomatik yükleme (yalnızca YouTube incelemesi onaylıysa; onaysız yüklemeler kalıcı olarak gizli kilitlenir)
     yuklenen_bugun = []

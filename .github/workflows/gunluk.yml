@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 60
     environment:
       name: github-pages
-      url: ${{ steps.yayin.outputs.page_url }}
+      url: ${{ steps.yayin.outputs.page_url || steps.yayin2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -86,4 +86,12 @@ jobs:
         with:
           path: site
       - id: yayin
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # GitHub Pages servisi ara sıra yanıt vermiyor: 2 dakika bekleyip bir kez daha dene
+      - name: Yayın olmadıysa bekle
+        if: steps.yayin.outcome == 'failure'
+        run: sleep 120
+      - id: yayin2
+        if: steps.yayin.outcome == 'failure'
         uses: actions/deploy-pages@v4

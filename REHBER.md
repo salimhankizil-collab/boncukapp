@@ -13,6 +13,7 @@
 
 Her gün akşam GitHub kendisi çalışır. **Bilgisayarının ve Claude'un açık olması gerekmez.**
 1. Yüklenmemiş bölüm 7'den azsa yeni videolar üretir (her iki videodan biri Boncuk, Pamuk ve Minik hikâyesi).
+   Sıra: gölge, hikâye, gölge, hikâye, toplar, hikâye. Her bölümün başlığı farklıdır, hikâyeler tekrar etmez; azalınca rapor haber verir.
 2. Sıradaki videoları YouTube'a "çocuklara özel" olarak yükler ve her birini sırayla bir sonraki günün 18:00'ine planlar.
 3. YouTube istatistiklerini okur, raporu ve sitedeki video listesini günceller.
 
