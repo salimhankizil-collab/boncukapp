@@ -65,10 +65,10 @@ class Bolum:
     def uret(self, modul, ses_yap, islem=5, parca=12):
         self.cikti.mkdir(parents=True, exist_ok=True)
         sinir = np.linspace(0, int(self.T * FPS), parca + 1).astype(int)
+        wav = ses_yap(self.cikti / f"_{self.ad}_ses.wav")  # önce ses: eksik varsa çizime hiç başlama
         with Pool(islem) as havuz:
-            yollar = havuz.map(_parca, [(modul, str(self.klasor), str(self.cikti), i, a, b) for i, (a, b) in enumerate(zip(sinir, sinir[1:]))], chunksize=1)
-        wav = ses_yap(self.cikti / "_ses.wav")
-        liste, son = self.cikti / "_liste.txt", self.cikti / f"{self.ad}.mp4"
+            yollar = havuz.map(_parca, [(modul, str(self.klasor), str(self.cikti), f"{self.ad}_{i:02d}", a, b) for i, (a, b) in enumerate(zip(sinir, sinir[1:]))], chunksize=1)
+        liste, son = self.cikti / f"_{self.ad}_liste.txt", self.cikti / f"{self.ad}.mp4"
         liste.write_text("".join(f"file '{pathlib.Path(p).name}'\n" for p in yollar), encoding="utf-8")
         subprocess.run([motor.FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(liste), "-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                         "-shortest", "-movflags", "+faststart", str(son)], check=True)
@@ -84,7 +84,7 @@ def _parca(is_):
         sys.path.insert(0, klasor)
     cv2.setNumThreads(1)
     kare = importlib.import_module(modul).B.kare
-    yol = pathlib.Path(cikti) / f"_parca{i}.mp4"
+    yol = pathlib.Path(cikti) / f"_{i}.mp4"
     p = subprocess.Popen([motor.FFMPEG, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
                           "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p", str(yol)], stdin=subprocess.PIPE)
     for n in range(n0, n1):

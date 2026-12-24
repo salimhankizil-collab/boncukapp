@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import time
 import urllib.request
@@ -19,7 +20,20 @@ MODEL = "eleven_v3"
 SR = motor.SR
 
 
+def vox_ad(metin, kim):
+    return hashlib.md5(f"vox|{kim}|{metin}".encode()).hexdigest()[:14]
+
+
 def _iste(metin, ses_id, klasor):
+    if ses_id.startswith("vox:"):  # açık kaynak ses (VoxCPM2): dosyaları bulut görevi önceden üretir
+        ad = vox_ad(metin, ses_id[4:])
+        mp3, js = klasor / f"{ad}.mp3", klasor / f"{ad}.json"
+        if not (mp3.exists() and js.exists()):
+            if os.environ.get("SAHTE_SES"):  # sahneleri ses gelmeden denemek için: 14 harf/sn
+                z = [i / 14 for i in range(len(metin) + 1)]
+                return np.full(int(z[-1] * SR), 0.05, np.float32), {"characters": list(metin), "character_start_times_seconds": z[:-1], "character_end_times_seconds": z[1:]}
+            raise FileNotFoundError(f"ses henüz üretilmedi: {ses_id} | {metin}")
+        return motor._mp3_np(mp3), json.loads(js.read_text(encoding="utf-8"))
     ad = hashlib.md5(f"{MODEL}|{ses_id}|{metin}".encode()).hexdigest()[:14]
     mp3, js = klasor / f"{ad}.mp3", klasor / f"{ad}.json"
     if not (mp3.exists() and js.exists()):

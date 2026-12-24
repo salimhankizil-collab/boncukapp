@@ -279,6 +279,7 @@ def beden(c, kim, x, yer, s=1.0, yon=0.3, kol_on=(-13, 6), kol_arka=(16, 8), bac
         if k["kiyafet"] in ("smokin", "gomlek", "onluk", "garson"):
             m = _uc(el, d * ac[1], -10 * b)
             _uzuv(c, (m, el, el), (25 * b, 25 * b, 25 * b), ((246, 246, 248),) * 2, n * 0.8)
+        ten = k.get("eldiven", ten)
         e = _uc(el, d * ac[1], 22 * b)
         r = 29 * b * (0.85 + 0.15 * kK)
         if on and sis_el > 0:
@@ -312,7 +313,7 @@ def beden(c, kim, x, yer, s=1.0, yon=0.3, kol_on=(-13, 6), kol_arka=(16, 8), bac
     if kt == "palto":  # arkada savrulan etek
         kp(c, egri([(omuz[0] - 80 * b, omuz[1] + 60 * b), (omuz[0] + 80 * b, omuz[1] + 60 * b), (x + 130 * b, yer - 60 * b), (x, yer - 90 * b), (x - d * 190 * b, yer - 50 * b)], 7), k["ust2"], n)
     ea = kol(kol_arka, False)
-    if elde and elde[0] == "arka":
+    if elde and elde[0] in ("arka", "iki"):
         elde[1](c, ea, b)
     if kt != "elbise":
         bacak_ciz(bacak[2], bacak[3], False)
@@ -366,8 +367,12 @@ def beden(c, kim, x, yer, s=1.0, yon=0.3, kol_on=(-13, 6), kol_arka=(16, 8), bac
     elif kt == "palto":
         for t in (-1, 1):
             kp(c, [(ox + t * 12 * b, oy + 10 * b), (ox + t * 40 * b, oy - 44 * b), (ox + t * 74 * b, oy + 4 * b), (ox + t * 40 * b, oy + 90 * b)], k["ust2"], n * 0.8)
-        cizgi(c, [(ox, oy + 60 * b), (kx, ky + 26 * b)], 6 * b, (80, 230, 255), False)
+        cizgi(c, [(ox, oy + 60 * b), (kx, ky + 26 * b)], k.get("fermuarK", 6) * b, k.get("fermuar", (80, 230, 255)), False)
         cizgi(c, [(kx - bb * 1.05, ky - 40 * b), (kx + bb * 1.05, ky - 40 * b)], 18 * b, (12, 12, 18), False)
+    elif kt == "tisort":  # baskılı tişört
+        kp(c, egri([(ox - 46 * b, oy - 8 * b), (ox + 46 * b, oy - 8 * b), (ox + 26 * b, oy + 30 * b), (ox - 26 * b, oy + 30 * b)], 6), k["ten"], n * 0.7)
+        ke(c, (ox + kx) / 2, oy + 128 * b, 62 * b, 68 * b, (250, 250, 252), 0)
+        yaz(c, k.get("baski", "0"), (ox + kx) / 2, oy + 170 * b, max(8, int(114 * b)), (226, 50, 60), ad="arialbd.ttf")
     if kt == "onluk" or onluk:
         kp(c, [(ox - 46 * b * en, oy + 56 * b), (ox + 46 * b * en, oy + 56 * b), (kx + bb * 0.95, ky - 70 * b), (kx + bb * 1.0, ky + 110 * b), (kx - bb * 1.0, ky + 110 * b), (kx - bb * 0.95, ky - 70 * b)],
            (250, 250, 250) if onluk else (226, 196, 150), n * 0.8)
@@ -382,8 +387,8 @@ def beden(c, kim, x, yer, s=1.0, yon=0.3, kol_on=(-13, 6), kol_arka=(16, 8), bac
             for t in (-1, 1):
                 kp(c, [(ox, oy + 10 * b), (ox + t * 40 * b, oy - 10 * b), (ox + t * 40 * b, oy + 34 * b)], k["papyon"], n * 0.7)
             ke(c, ox, oy + 11 * b, 10 * b, 11 * b, k["papyon"], n * 0.6)
-    eo = kol(kol_on, True)
-    if elde and elde[0] == "on":
+    eo = kol(kol_on, True) if kol_on else ea  # None: ön kolu bölüm kendisi çizer
+    if elde and elde[0] in ("on", "iki"):
         elde[1](c, eo, b)
     return eo, ea
 
