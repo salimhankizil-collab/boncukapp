@@ -91,6 +91,13 @@ def kafa(c, kim, x, y, s=1.0, yon=0.25, agiz=0.0, kirp=0.0, bakis=(0.0, 0.0), ka
     elif sT == "toplu":
         kp(c, T(egri([(-yan * 60, -120), (-yan * 150, -130), (-yan * 190, -30), (-yan * 176, 120), (-yan * 140, 60), (-yan * 120, -40)], 8)), sac, n)
         kp(c, T(egri([(-w - 10, 10), (-w - 14, -80), (-60, -146), (0, -156), (60, -146), (w + 14, -80), (w + 10, 10)], 8)), sac, n)
+    elif sT == "kahkul":
+        kp(c, T(egri([(-w - 16, -40), (-w - 2, -122), (0, -160), (w + 2, -122), (w + 16, -40), (w + 30, 70), (w + 14, 122), (-w - 14, 122), (-w - 30, 70)], 8)), sac, n)
+    elif sT == "topuz":
+        ke(c, *N(yon * -20, -178), 62 * s, 54 * s, sac, n, egim)
+        kp(c, T(egri([(-w - 12, 4), (-w - 14, -80), (-60, -146), (0, -156), (60, -146), (w + 14, -80), (w + 12, 4)], 8)), sac, n)
+    elif sT == "esarp":
+        kp(c, T(egri([(-w - 24, -30), (-w - 10, -116), (0, -164), (w + 10, -116), (w + 24, -30), (w + 22, 80), (w - 6, 150), (50, 196), (-50, 196), (-w + 6, 150), (-w - 22, 80)], 8)), k["ortu"], n)
     elif sT == "kivircik":
         for i in range(11):
             q = math.pi * (1.06 - 1.12 * i / 10)
@@ -98,7 +105,7 @@ def kafa(c, kim, x, y, s=1.0, yon=0.25, agiz=0.0, kirp=0.0, bakis=(0.0, 0.0), ka
     # --- kulaklar
     ku = k.get("kulak", 1.0)
     for t in (-1, 1):
-        if sT in ("uzun",):
+        if sT in ("uzun", "esarp", "kahkul"):
             break
         ke(c, *N(t * (w + 6 * ku) - yon * 6, 12), 20 * ku * s, 29 * ku * s, k["ten"], n, egim)
         cizgi(c, T([(t * (w + 8 * ku) - yon * 6, 0), (t * (w + 12 * ku) - yon * 6, 14), (t * (w + 6 * ku) - yon * 6, 26)]), 4 * s, k["golge"])
@@ -114,6 +121,9 @@ def kafa(c, kim, x, y, s=1.0, yon=0.25, agiz=0.0, kirp=0.0, bakis=(0.0, 0.0), ka
     if k.get("sakal"):
         poli(c, T(egri([(-w * 0.93, 30), (-w * 0.6, 58), (fx - 40, 62), (fx, 56), (fx + 40, 62), (w * 0.6, 58), (w * 0.93, 30), (w * 0.9, 66), (j * 0.94, 104), (j * 0.36, al - 5),
                         (-j * 0.36, al - 5), (-j * 0.94, 104), (-w * 0.9, 66)], 6)), karis(k["ten"], sac, 0.36))
+    if k.get("tamsakal"):  # kısa kesilmiş dolgun sakal
+        kp(c, T(egri([(-w - 1, -4), (-w * 0.80, 44), (fx - 46, 58), (fx, 54), (fx + 46, 58), (w * 0.80, 44), (w + 1, -4), (w * 0.99, 62), (j * 1.02, 110), (j * 0.40, al + 12), (-j * 0.40, al + 12), (-j * 1.02, 110), (-w * 0.99, 62)], 6)), sac, n * 0.8)
+        poli(c, T(egri([(fx - 34, 72), (fx, 68), (fx + 34, 72), (fx + 26, 98 + 34 * agiz), (fx - 26, 98 + 34 * agiz)], 6)), karis(k["ten"], sac, 0.30))
     for t in (-1, 1):  # yanaklar
         elips(c, *N(t * 56 + fx, 52), 20 * s, 12 * s, karis(k["ten"], (236, 96, 90), 0.26 if not k.get("sakal") else 0.10))
     # --- gözler
@@ -146,7 +156,7 @@ def kafa(c, kim, x, y, s=1.0, yon=0.25, agiz=0.0, kirp=0.0, bakis=(0.0, 0.0), ka
         ust = -52 - 16 * saskin - 6 * (gB - 1) * 30
         ic_y, dis_y = ust + 17 * max(0, kas) - 13 * max(0, -kas), ust - 3 - 7 * max(0, kas) + 11 * max(0, -kas)
         cizgi(c, T([(gx - t * (30 if not k.get("tekkas") else 42), ic_y), (gx + t * 2, (ic_y + dis_y) / 2 - 7), (gx + t * 34, dis_y + 4)]), kal * s,
-              sac if sT != "geri" or kim == "sef" else (150, 150, 162))
+              k.get("kasR") or (sac if sT != "geri" or kim == "sef" else (150, 150, 162)))
     if k.get("yara"):
         cizgi(c, T([(fx + 60, -78), (fx + 72, -34)]), 6 * s, (240, 196, 176), False)
     # --- ağız
@@ -206,6 +216,36 @@ def kafa(c, kim, x, y, s=1.0, yon=0.25, agiz=0.0, kirp=0.0, bakis=(0.0, 0.0), ka
     elif sT == "toplu":
         kp(c, T(egri([(-w - 6, 6), (-w - 10, -74), (-56, -138), (0, -150), (56, -138), (w + 10, -74), (w + 6, 6), (w - 12, -58), (30, -92), (-yan * 40, -70), (-w + 10, -50)], 7)), sac, n)
         cizgi(c, T([(-54, -112), (0, -130), (52, -114)]), 7 * s, sac2)
+    elif sT == "yandan":  # yana taranmış genç saçı (bakış yönüne göre aynalanır)
+        A = lambda P: T(np.asarray(P, float) * [yan, 1])  # noqa: E731
+        kp(c, A(egri([(-w - 6, -14), (-w - 14, -78), (-w + 4, -132), (-30, -170), (40, -176), (w + 4, -138), (w + 14, -78), (w + 5, -14), (w - 10, -60), (62, -84), (8, -112), (-46, -70), (-w + 10, -52)], 6)), sac, n)
+        cizgi(c, A([(-58, -112), (-10, -142), (46, -138)]), 9 * s, sac2)
+        cizgi(c, A([(20, -122), (60, -118)]), 6 * s, sac2)
+    elif sT == "kahkul":
+        kp(c, T(egri([(-w - 12, 70), (-w - 18, -50), (-58, -138), (8, -154), (68, -136), (w + 18, -50), (w + 12, 70), (w - 8, -34), (54, -44), (14, -52), (-26, -46), (-60, -38), (-w + 8, -30)], 6)), sac, n)
+        cizgi(c, T([(-60, -108), (0, -128), (58, -110)]), 9 * s, sac2)
+    elif sT == "topuz":
+        kp(c, T(egri([(-w - 6, 2), (-w - 11, -74), (-56, -138), (0, -150), (56, -138), (w + 11, -74), (w + 6, 2), (w - 12, -58), (46, -96), (0, -106), (-46, -96), (-w + 12, -58)], 7)), sac, n)
+        cizgi(c, T([(-54, -116), (0, -132), (52, -116)]), 7 * s, sac2)
+        for t in (-1, 1):
+            ke(c, *N(t * (w + 8) - yon * 6, 54), 9 * s, 13 * s, (240, 206, 110), 4 * s)
+    elif sT == "dalgali":  # kırlaşmış dalgalı saç
+        kp(c, T(egri([(-w - 4, 0), (-w - 16, -60), (-w - 6, -122), (-50, -164), (10, -158), (62, -170), (w + 8, -120), (w + 15, -56), (w + 4, 0), (w - 10, -52), (58, -92), (20, -84), (-22, -104), (-60, -78), (-w + 10, -48)], 7)), sac, n)
+        for t in (-52, -4, 44):
+            cizgi(c, T([(t - 18, -118), (t, -136), (t + 22, -130)]), 7 * s, sac2)
+    elif sT == "esarp":
+        kp(c, T(egri([(-w - 8, 96), (-w - 16, -50), (-60, -140), (0, -156), (60, -140), (w + 16, -50), (w + 8, 96), (w - 8, 10), (56, -74), (0, -94), (-56, -74), (-w + 8, 10)], 7)), k["ortu"], n)
+        cizgi(c, T([(-58, -106), (0, -126), (56, -108)]), 8 * s, k["ortu2"])
+        for i in range(7):
+            q = math.pi * (0.92 - 0.84 * i / 6)
+            elips(c, *N(math.cos(q) * (w + 2), -22 - math.sin(q) * 102), 6 * s, 6 * s, k["ortu2"])
+    elif sT == "kaptan":
+        for t in (-1, 1):
+            kp(c, T(egri([(t * (w + 4), 20), (t * (w + 12), -40), (t * (w - 4), -84), (t * (w - 14), -40)], 6)), sac, 5 * s)
+        kp(c, T(egri([(-w - 6, -92), (-w - 34, -150), (-60, -196), (60, -196), (w + 34, -150), (w + 6, -92)], 7)), (246, 246, 244), n)
+        kp(c, T([(-w - 6, -74), (w + 6, -74), (w + 2, -112), (-w - 2, -112)]), (30, 36, 62), n)
+        kp(c, T(egri([(fx - 78, -74), (fx, -86), (fx + 78, -74), (fx + 86, -50), (fx, -62), (fx - 86, -50)], 6)), (22, 24, 40), n)
+        ke(c, *N(fx, -118), 20 * s, 20 * s, (240, 200, 90), 5 * s)
     elif sT in ("asci", "kasket"):
         for t in (-1, 1):
             kp(c, T(egri([(t * (w + 4), 14), (t * (w + 10), -40), (t * (w - 4), -84), (t * (w - 14), -40)], 6)), sac, 5 * s)
@@ -215,8 +255,8 @@ def kafa(c, kim, x, y, s=1.0, yon=0.25, agiz=0.0, kirp=0.0, bakis=(0.0, 0.0), ka
                 cizgi(c, T([(t, -150), (t * 1.2, -206)]), 5 * s, (206, 208, 216))
             kp(c, T([(-w - 2, -78), (w + 2, -78), (w - 2, -146), (-w + 2, -146)]), (244, 244, 244), n)
         else:
-            kp(c, T(egri([(-w - 10, -78), (-w - 18, -128), (-50, -166), (30, -170), (w + 14, -130), (w + 10, -78), (0, -88)], 7)), (92, 80, 70), n)
-            kp(c, T(egri([(fx - 74, -84), (fx, -98), (fx + 78, -84), (fx + 92, -60), (fx, -72), (fx - 88, -60)], 6)), (66, 56, 50), n)
+            kp(c, T(egri([(-w - 10, -78), (-w - 18, -128), (-50, -166), (30, -170), (w + 14, -130), (w + 10, -78), (0, -88)], 7)), k.get("sapka", (92, 80, 70)), n)
+            kp(c, T(egri([(fx - 74, -84), (fx, -98), (fx + 78, -84), (fx + 92, -60), (fx, -72), (fx - 88, -60)], 6)), karis(k.get("sapka", (92, 80, 70)), (10, 8, 16), .35), n)
     # --- gözlük, vizör
     if k.get("gozluk"):
         for t in (-1, 1):
@@ -225,6 +265,11 @@ def kafa(c, kim, x, y, s=1.0, yon=0.25, agiz=0.0, kirp=0.0, bakis=(0.0, 0.0), ka
             cizgi(c, T(np.stack([gx + 38 * np.cos(q), -2 + 36 * np.sin(q)], 1)), 6 * s, (196, 158, 74), False)
             cizgi(c, T([(gx - 18, -18), (gx - 4, -26)]), 5 * s, (255, 255, 255), False)
         cizgi(c, T([(fx - 6, -6), (fx + 6, -6)]), 6 * s, (196, 158, 74), False)
+    if k.get("gunes"):  # güneş gözlüğü
+        for t in (-1, 1):
+            kp(c, T(egri([(fx + t * 8, -30), (fx + t * 46, -36), (fx + t * 86, -28), (fx + t * 80, 22), (fx + t * 44, 36), (fx + t * 14, 18)], 6)), (22, 22, 32), n)
+            cizgi(c, T([(fx + t * 40 - 16, -16), (fx + t * 40 + 2, -24)]), 7 * s, (120, 130, 160), False)
+        cizgi(c, T([(fx - 12, -20), (fx + 12, -20)]), 9 * s, (22, 22, 32), False)
     if k.get("vizor"):
         kp(c, T(egri([(fx - 92, -34), (fx, -44), (fx + 92, -34), (fx + 90, 18), (fx + 20, 28), (fx, 16), (fx - 20, 28), (fx - 90, 18)], 6)), (24, 40, 58), n)
         cizgi(c, T([(fx - 74, -20), (fx, -28), (fx + 74, -20)]), 6 * s, (80, 230, 255))
@@ -357,6 +402,8 @@ def beden(c, kim, x, yer, s=1.0, yon=0.3, kol_on=(-13, 6), kol_arka=(16, 8), bac
         for t in (-1, 1):
             kp(c, [(ox + t * 40 * b, oy - 10 * b), (ox + t * 82 * b, oy + 34 * b), (ox + t * 56 * b, oy + 62 * b), (kx + t * 6 * b, ky - 40 * b)], k["ust2"], n * 0.7)
         elips(c, kx, ky - 10 * b, 6 * b, 6 * b, (220, 200, 150))
+        if k.get("kravat"):
+            kp(c, [(ox - 15 * b, oy + 2 * b), (ox + 15 * b, oy + 2 * b), (ox + 9 * b, oy + 34 * b), (ox + 22 * b, oy + 190 * b), (ox, oy + 220 * b), (ox - 22 * b, oy + 190 * b), (ox - 9 * b, oy + 34 * b)], k["kravat"], n * 0.6)
     elif kt == "garson":
         for t in (-1, 1):
             kp(c, [(ox + t * 34 * b, oy + 2 * b), (ox + t * g * 0.86, oy + 40 * b), (kx + t * bb * 1.08, ky + 26 * b), (kx + t * 4 * b, ky + 26 * b), (kx + t * 4 * b, ky - 90 * b)], (34, 34, 46), n * 0.7)
